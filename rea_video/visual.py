@@ -30,6 +30,8 @@ _FONT_CANDIDATES = [
     "/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Light.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    # Android (the phone app)
+    "/system/fonts/NotoSansCJK-Regular.ttc", "/system/fonts/Roboto-Regular.ttf", "/system/fonts/DroidSans.ttf",
 ]
 
 
