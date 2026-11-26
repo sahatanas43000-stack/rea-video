@@ -465,7 +465,8 @@ def _plan_md(b: dict) -> list[str]:
                        c=plan.get("calls") or len(plan["units"]), s="" if (plan.get("calls") or 1) == 1 else "s"))
         pre = parts.get("pre", [])
         if pre:  # grouping rules, the model's prompt conventions, the input primer: needed when writing prompts, not to follow the steps
-            pre = ["", f'<details class="ref"><summary>{html.escape(T("写提示词前看：分组规则、模型写法、能喂哪些输入", "Before writing prompts: grouping, the model's conventions, what it takes as input"))}</summary>', ""] + pre + ["", "</details>", ""]
+            pre_title = html.escape(T("写提示词前看：分组规则、模型写法、能喂哪些输入", "Before writing prompts: grouping, the model's conventions, what it takes as input"))
+            pre = ["", f'<details class="ref"><summary>{pre_title}</summary>', ""] + pre + ["", "</details>", ""]
         sub(T("AI 生成", "AI generation"), [f"**{plan['summary'].split(T('；', '; '))[0]}**", ""] + pre + parts["units"])
     if parts.get("drive"):
         steps.append(T("**动作驱动**：舞蹈 / 动作镜头用原片当驱动，见下方「动作驱动」", "**Motion drive**: the dance / action shots are driven from the source, see “Motion drive” below"))

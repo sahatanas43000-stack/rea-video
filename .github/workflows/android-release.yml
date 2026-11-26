@@ -57,6 +57,12 @@ jobs:
         with:
           python-version: "3.10"
 
+      # The phone runs Python 3.10: stop here if any file uses newer syntax (e.g. 3.12 f-strings).
+      - name: Check code runs on Python 3.10
+        run: |
+          set -o pipefail
+          python -m compileall -q rea_video android/app/src/main/python/rea_android.py 2>&1 | tee "$LOGS/py310.log"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
