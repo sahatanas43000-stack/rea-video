@@ -28,6 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -154,12 +155,26 @@ private fun Modifier.press(enabled: Boolean = true, onClick: () -> Unit): Modifi
         spring(dampingRatio = 0.42f, stiffness = 520f), label = "press-scale"
     )
     val flash by animateFloatAsState(if (pressed && enabled) 0.16f else 0f, tween(120), label = "press-flash")
+    val wave = remember { Animatable(1f) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(src, enabled) {
+        src.interactions.collect { i ->
+            if (i is PressInteraction.Press && enabled) {
+                origin = i.pressPosition
+                launch { wave.snapTo(0f); wave.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+            }
+        }
+    }
     val haptic = LocalHapticFeedback.current
     this
-        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .graphicsLayer { scaleX = scale; scaleY = scale; clip = true }
         .drawWithContent {
             drawContent()
             if (flash > 0f) drawRect(Color.White.copy(alpha = flash))
+            if (wave.value < 1f) {
+                val maxR = size.maxDimension * 1.2f
+                drawCircle(Ember.copy(alpha = 0.45f * (1f - wave.value)), radius = maxR * wave.value, center = origin)
+            }
         }
         .clickable(interactionSource = src, indication = null, enabled = enabled) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -303,8 +318,8 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                 tx.t("প্রতিটা শট খুলে দেখে — ক্যামেরায় তোলা, AI-তে বানানো, নাকি কোডে আঁকা।",
                     "Takes a video apart, shot by shot — filmed, AI-generated, or drawn in code."),
                 color = Bone.copy(alpha = 0.82f), fontSize = if (tx.bn) 19.sp else 16.sp,
-                lineHeight = if (tx.bn) 28.sp else 23.sp, fontFamily = tx.script,
-                modifier = Modifier.rise(350)
+                lineHeight = if (tx.bn) 28.sp else 23.sp, fontFamily = tx.script, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).rise(350)
             )
 
             Spacer(Modifier.height(34.dp))
@@ -319,14 +334,15 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
             }
 
             Step("02", tx.t("রিপোর্টের ভাষা", "REPORT LANGUAGE"), tx, 550) {
-                Row {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Choice("English", lang == "en", !running, Fonts.sans) { lang = "en" }
                     Spacer(Modifier.width(10.dp))
                     Choice("中文", lang == "zh", !running, Fonts.sans) { lang = "zh" }
                 }
                 Text(
                     tx.t("রিপোর্ট শুধু এই দুই ভাষায় লেখা যায়।", "The report itself comes in these two languages."),
-                    color = Ash, fontSize = 12.sp, fontFamily = tx.body, modifier = Modifier.padding(top = 8.dp)
+                    color = Ash, fontSize = 12.sp, fontFamily = tx.body, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 9.dp)
                 )
             }
 
@@ -346,6 +362,7 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                         if (tx.bn) status else status.uppercase(),
                         color = if (result?.optBoolean("ok") == false) Ember else Bone, family = tx.label
                     )
+                    Spacer(Modifier.height(2.dp))
                     if (logText.isNotBlank()) {
                         Column(
                             Modifier.padding(top = 8.dp).fillMaxWidth().background(Panel)
@@ -375,32 +392,30 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
 
             if (history.isNotEmpty()) {
                 Spacer(Modifier.height(34.dp))
-                Row(Modifier.rise(750), verticalAlignment = Alignment.CenterVertically) {
-                    Label(tx.t("আগের রিপোর্ট", "ARCHIVE"), color = Bone, family = tx.label)
-                    Spacer(Modifier.width(10.dp))
+                Row(Modifier.fillMaxWidth().rise(750), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).height(1.dp).background(Hair))
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Label(tx.t("আগের রিপোর্ট", "ARCHIVE"), color = Bone, family = tx.label)
+                    Spacer(Modifier.width(8.dp))
                     Label(history.size.toString().padStart(2, '0'), color = Blood, family = Fonts.mono)
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.weight(1f).height(1.dp).background(Hair))
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 history.take(20).forEachIndexed { i, dir ->
                     key(dir.name) {
-                        Column(Modifier.rise(800 + i * 70)) {
-                            Row(
-                                Modifier.fillMaxWidth().press { openReport = File(dir, "report.html") }.padding(vertical = 13.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("№${(i + 1).toString().padStart(2, '0')}", color = Blood, fontFamily = Fonts.mono,
-                                    fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.width(52.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(prettyStamp(dir.name), color = Bone, fontSize = 15.sp, fontFamily = Fonts.sans,
-                                        fontWeight = FontWeight.Medium)
-                                    Text(dir.name.split('_').drop(2).joinToString("_").ifBlank { dir.name }, color = Ash,
-                                        fontSize = 11.sp, fontFamily = Fonts.mono)
-                                }
-                                Text("↗", color = Ash, fontFamily = Fonts.mono, fontSize = 16.sp)
-                            }
-                            Box(Modifier.fillMaxWidth().height(1.dp).background(Hair))
+                        Column(
+                            Modifier.padding(top = 10.dp).rise(800 + i * 70).fillMaxWidth()
+                                .press { openReport = File(dir, "report.html") }
+                                .background(Panel).border(BorderStroke(1.dp, Hair)).padding(vertical = 13.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("№${(i + 1).toString().padStart(2, '0')}", color = Blood, fontFamily = Fonts.mono,
+                                fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
+                            Text(prettyStamp(dir.name), color = Bone, fontSize = 16.sp, fontFamily = Fonts.sans,
+                                fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
+                            Text(dir.name.split('_').drop(2).joinToString("_").ifBlank { dir.name }, color = Ash,
+                                fontSize = 11.sp, fontFamily = Fonts.mono)
                         }
                     }
                 }
@@ -410,7 +425,8 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
             Text(
                 tx.t("ফোনে বাদ থাকে: গান/কণ্ঠ আলাদা করা, লেখা পড়া (OCR), কথা শোনা, AI-মডেল দিয়ে দেখা। শট, ক্যামেরা, আলো, কাট, রং আর শব্দের বিশ্লেষণ চলে।",
                     "Not on the phone: stem separation, OCR, speech recognition, VLM review. Shots, camera, light, cuts, colour and sound analysis all run."),
-                color = Ash, fontSize = 12.sp, lineHeight = 18.sp, fontFamily = tx.body
+                color = Ash, fontSize = 12.sp, lineHeight = 18.sp, fontFamily = tx.body, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
             )
             Spacer(Modifier.height(40.dp))
         }
@@ -442,8 +458,8 @@ private fun Title() {
     val dx by drift.animateFloat(2f, 6f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "dx")
     val glow by drift.animateFloat(18f, 40f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "glow")
 
-    Column(Modifier.graphicsLayer { alpha = flicker.value }) {
-        Box {
+    Column(Modifier.fillMaxWidth().graphicsLayer { alpha = flicker.value }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
             Text("GAT", fontFamily = Fonts.display, fontSize = 112.sp, lineHeight = 112.sp,
                 color = Blood.copy(alpha = 0.55f), modifier = Modifier.offset(x = dx.dp, y = 3.dp))
             Text(
@@ -452,10 +468,12 @@ private fun Title() {
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(26.dp).height(3.dp).background(Blood))
+            Box(Modifier.width(22.dp).height(3.dp).background(Blood))
             Spacer(Modifier.width(10.dp))
-            Text("VIDEO ANALYZER", fontFamily = Fonts.mono, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+            Text("VIDEO ANALYZER", fontFamily = Fonts.mono, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                 color = Blood, letterSpacing = 6.sp)
+            Spacer(Modifier.width(4.dp))
+            Box(Modifier.width(22.dp).height(3.dp).background(Blood))
         }
     }
 }
@@ -512,19 +530,14 @@ private fun MusicToggle(on: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun Step(num: String, title: String, tx: Tx, delayMs: Int, content: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 26.dp).rise(delayMs)) {
-        Column(Modifier.width(54.dp)) {
-            Text(num, color = Blood, fontFamily = Fonts.display, fontSize = 26.sp)
-            Box(Modifier.padding(top = 4.dp, start = 2.dp).width(1.dp).height(34.dp).background(Hair))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                title, color = Bone, fontSize = if (tx.bn) 16.sp else 13.sp, fontFamily = if (tx.bn) tx.strong else Fonts.mono,
-                fontWeight = FontWeight.Bold, letterSpacing = if (tx.bn) 0.sp else 3.sp,
-                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp)
-            )
-            content()
-        }
+    Column(Modifier.fillMaxWidth().padding(bottom = 30.dp).rise(delayMs), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(num, color = Blood, fontFamily = Fonts.display, fontSize = 32.sp, lineHeight = 34.sp)
+        Text(
+            title, color = Bone, fontSize = if (tx.bn) 16.sp else 12.sp, fontFamily = if (tx.bn) tx.strong else Fonts.mono,
+            fontWeight = FontWeight.Bold, letterSpacing = if (tx.bn) 0.sp else 3.5.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+        content()
     }
 }
 
@@ -579,16 +592,16 @@ private fun StartButton(tx: Tx, ready: Boolean, running: Boolean, onClick: () ->
                     )
                 }
             },
-        contentAlignment = Alignment.CenterStart
+        contentAlignment = Alignment.Center
     ) {
-        Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (running) tx.t("চলছে…", "WORKING…") else tx.t("বিশ্লেষণ শুরু", "START ANALYSIS"),
                 color = if (ready || running) Bone else Ash,
                 fontFamily = if (tx.bn) tx.strong else Fonts.display,
                 fontSize = if (tx.bn) 19.sp else 21.sp, letterSpacing = if (tx.bn) 0.sp else 2.sp
             )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(14.dp))
             Text("→", color = if (ready) Bone else Ash, fontSize = 24.sp, fontFamily = Fonts.mono,
                 modifier = Modifier.offset(x = if (ready) nudge.dp else 0.dp))
         }
