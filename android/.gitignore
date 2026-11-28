@@ -6,3 +6,4 @@ local.properties
 # copied in by CI / build.sh before building
 app/src/main/python/rea_video/
 app/src/main/jniLibs/
+app/src/main/assets/fonts/
