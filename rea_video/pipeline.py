@@ -938,8 +938,8 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         if t["track"] == "music" and srcs.get("music"):
             lean = srcs["music"]["leaning"]
             t["source"] = srcs["music"]["source_zh"]
-            t["how"] = {"ai_generated": T("原曲倾向 AI 生成：用 Suno 等（capsule-cinema UniversalMusicGenerationTool）按风格/BPM/调性重新生成，MV 类连歌词一起按新内容写",
-                                          "The original track leans AI-generated: regenerate with Suno or similar (capsule-cinema UniversalMusicGenerationTool) matching style / BPM / key; for an MV, rewrite the lyrics for the new content too"),
+            t["how"] = {"ai_generated": T("原曲倾向 AI 生成：用 Suno 等按风格/BPM/调性重新生成，MV 类连歌词一起按新内容写",
+                                          "The original track leans AI-generated: regenerate with Suno or similar matching style / BPM / key; for an MV, rewrite the lyrics for the new content too"),
                         "existing_library": T("原曲倾向现成曲库配乐：按 BPM/情绪/调性在曲库检索同类曲，或用 AI 生成相近风格的免版权曲",
                                               "The original track leans stock library music: search a library by BPM / mood / key for a similar track, or generate a royalty-free track in a similar style with AI"),
                         "popular_song": T("原曲倾向现成知名歌曲：直接使用有版权风险，需要授权或换成相近风格的曲库/AI 曲",

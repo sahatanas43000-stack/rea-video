@@ -249,8 +249,8 @@ def _generate(b: dict) -> list[str]:
                "**Generate**: {u} generation units, {c} calls to {m}; each unit's prompt, input images and how it joins the last are under “AI generation” below",
                u=len(units), c=plan.get("calls") or len(units), m=model_name(plan.get("model_name")) or T("视频模型", "a video model"))
              + (T("；原片的对白是随画面一起生成的，台词写在提示词里", "; the original's dialogue was generated with the picture, so the lines go in the prompt") if native else "")
-             + T("。可以手动贴到模型网页上生成，也可以让 agent 用 capsule-cinema 自动跑（按调用计费，先试跑看任务和费用）",
-                 ". Paste them into the model's web page by hand, or have the agent run them through capsule-cinema (paid per call; it does a dry run first to show the jobs and cost)"))
+             + T("。可以手动贴到模型网页上生成",
+                 ". Paste them into the model's web page to generate"))
     return L
 
 

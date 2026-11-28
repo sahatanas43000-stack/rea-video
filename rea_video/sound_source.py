@@ -260,8 +260,8 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
             p["live_sync"] += 1.0
             ev.append(T("画面以实拍为主：环境声多为同期声", "The picture is mostly live footage: the ambience is most likely location sound"))
         if b["source"]["path"] and any(l == "cg_3d" for l in labels) and sfx and not clip.get("resets_at_cuts"):
-            ev.append(T("3D/动画类视频的卡通音效也常由程序合成或音效库添加（例如 capsule-cinema plush 配方用程序合成）",
-                        "Cartoon SFX in 3D / animated videos are also often procedurally synthesised or added from a library (e.g. the capsule-cinema plush recipe synthesises them)"))
+            ev.append(T("3D/动画类视频的卡通音效也常由程序合成或音效库添加",
+                        "Cartoon SFX in 3D / animated videos are also often procedurally synthesised or added from a library"))
         probs = _norm(p)
         lab = max(probs, key=probs.get)
         out["sfx"] = {"source": lab if probs[lab] >= 0.45 else "unknown", "source_zh": SFX_ZH[lab if probs[lab] >= 0.45 else "unknown"],

@@ -534,9 +534,9 @@ def merge_audio_with_vlm(audio: dict, whole: dict | None) -> dict:
         plan.append({"track": "voice", "rule": "A01-narration",
                      "what": ((T("TTS 旁白", "TTS voice-over") if n.get('type') == 'tts' else T("真人口播/对白", "human talking head / dialogue") if n.get('type') == 'human' else T("人声", "voice"))
                              + f"{T('，', ', ')}{n.get('voice') or voice.get('gender_hint') or ''}{T('，', ', ')}{n.get('style') or ''}").strip(T("，", ", ")),
-                     "how": T("capsule-cinema DoubaoTTSTool / UniversalTTSTool（或 MiniMax 克隆音色）；需要卡原时间窗时用时长可控 TTS；"
+                     "how": T("豆包 / MiniMax 等 TTS（或克隆音色）；需要卡原时间窗时用时长可控 TTS；"
                               "按「脚本」里每句的语气生成，只在情绪转折的句子加语气标签，台词按说话的样子写（停顿、语气词），不按书面稿念",
-                              "capsule-cinema DoubaoTTSTool / UniversalTTSTool (or a MiniMax cloned voice); use duration-controlled TTS when it must fit the original time window; "
+                              "A TTS service such as Doubao or MiniMax (or a cloned voice); use duration-controlled TTS when it must fit the original time window; "
                               "follow each line's delivery in the script, add tone tags only on the lines where the emotion turns, and write lines the way they are spoken (pauses, fillers), not as written copy"),
                      "segments": voice.get("segments", [])[:40], "lines": n.get("lines", [])[:60],
                      "real_material": n.get("type") == "human"})
@@ -548,15 +548,15 @@ def merge_audio_with_vlm(audio: dict, whole: dict | None) -> dict:
                                                     else f"{music.get('tempo_bpm') or m.get('bpm_estimate') or '?'} BPM"),
                                                    (f"{music['key']['tonic']} {music['key']['mode']}" if music.get("key") else "")] if x),
                      "how": (T("疑似知名歌曲，需要授权或换成风格相近的授权曲/生成曲", "Possibly a well-known song: needs a licence, or swap in a licensed / generated track in a similar style") if src == "popular_song" else
-                             T("capsule-cinema UniversalMusicGenerationTool（Suno）或曲库：按 BPM/调性/情绪选曲，在段落变化点对齐镜头",
-                               "capsule-cinema UniversalMusicGenerationTool (Suno) or a stock library: pick by BPM / key / mood and line up the shots with the section changes")),
+                             T("Suno 等 AI 音乐或曲库：按 BPM/调性/情绪选曲，在段落变化点对齐镜头",
+                               "Suno-style AI music or a stock library: pick by BPM / key / mood and line up the shots with the section changes")),
                      "segments": music.get("segments", []), "section_changes": music.get("section_changes", []),
                      "source_guess": src, "song_guess": m.get("song_guess", ""),
                      "beat_synced_cuts": bool(audio.get("beat_synced_edit") or m.get("beat_synced_cuts"))})
     if sfx:
         plan.append({"track": "sfx", "rule": "A04-sfx", "what": T("{n} 个音效", "{n} SFX", n=len(sfx)),
-                     "how": T("按时间点摆放：capsule-cinema SoundEffectsTool / 音效库，或像 plush 配方那样程序合成（音高对齐 BGM 调性）",
-                              "Place by timestamp: capsule-cinema SoundEffectsTool / an SFX library, or synthesise procedurally like the plush recipe (pitched to the music key)"),
+                     "how": T("按时间点摆放：音效库，或程序合成（音高对齐 BGM 调性）",
+                              "Place by timestamp: an SFX library, or synthesise procedurally (pitched to the music key)"),
                      "events": sfx[:200]})
     if whole.get("ambience"):
         plan.append({"track": "ambience", "rule": "A04-sfx", "what": whole["ambience"], "how": T("环境声素材或视频生音效模型", "Ambience stock or a video-to-audio model")})

@@ -4,7 +4,7 @@
 - 用户要拆解视频、判断制作方式、标真实素材、拆音乐音效、复刻时，**先读 `skills/rea-video/SKILL.md`**，按里面的流程做，并复核低置信镜头。
 - 仓库分工：
   - `skills/rea-video/`：给 agent 用的 skill（流程 + references），只写怎么用，不放开发文档
-  - `rea_video/`：CLI 和拆解逻辑；模型能力地图在 `rea_video/capabilities/`，capsule-cinema 对接脚本在 `rea_video/integrations/`
+  - `rea_video/`：CLI 和拆解逻辑；模型能力地图在 `rea_video/capabilities/`，外部生成工具的对接脚本在 `rea_video/integrations/`
   - `docs/`：给人看的文档；`docs/dev/` 是开发文档（扩充评测集、加拍法维度）
   - `eval/`：评测集；`tests/`：本地测试，已在 .gitignore 里，不进仓库
 - 开发约定：

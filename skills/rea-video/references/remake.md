@@ -19,7 +19,7 @@
 
 ## 各类镜头怎么复刻
 
-- **AI 类镜头**：用原镜头首尾帧加 VLM 提示词，通过 [capsule-cinema](https://github.com/JuneYaooo/capsule-cinema) 生成（会计费，先 `--dry-run`，并征得用户同意）。
+- **AI 类镜头**：用原镜头首尾帧加 VLM 提示词，通过 capsule-cinema 生成（会计费，先 `--dry-run`，并征得用户同意）。
 - **静态图推拉、静帧**：本地按测得的运动参数重建。
 - **代码渲染**：先跑 `rea-video code-remake out/ref`。它按拆片包 `frames/` 里每个场景的采样点或抠图、测得的运动和背景光，写出 `out/ref/code/`（`spec.json` 每个场景一项、`render.py` 渲染器、`overlays.ass` 文字），逐场景把量和亮度对齐原片，渲染出 `code/remake.mp4`，再和原片打分。
   - 往下改都从这一版开始：先改 `spec.json` 里的数（粒子数 `count`、大小 `dot`、亮度 `gain`、运动 `motion`、背景光 `glow`）；要换成新形状，就把 `points` 换成自己的点文件；要做原片没有的效果再改 `render.py`，或照着它改写成 Remotion / Three.js。改完重跑同一条命令，改过的 `spec.json` 会保留，`--reset` 才会从头重建。`python code/render.py --frame 12.5` 可以只出一帧来看。
