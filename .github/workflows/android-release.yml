@@ -88,16 +88,16 @@ jobs:
           export CHAQUOPY_BUILD_PYTHON="$(which python)"
           gradle -p android assembleRelease --stacktrace \
             -PappVersionCode=${{ github.run_number }} -PappVersionName="$VERSION" 2>&1 | tee "$LOGS/gradle.log"
-          cp android/app/build/outputs/apk/release/app-release.apk "ReaVideo-v$VERSION.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "GatVideoAnalyzer-v$VERSION.apk"
           ls -la *.apk
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "ReaVideo-v$VERSION.apk" \
-            --title "Rea Video v$VERSION" --latest \
-            --notes "Android APK (arm64). Download **ReaVideo-v$VERSION.apk** on your phone and install. Built from ${GITHUB_SHA::7}."
+          gh release create "v$VERSION" "GatVideoAnalyzer-v$VERSION.apk" \
+            --title "Gat Video Analyzer v$VERSION" --latest \
+            --notes "Android APK (arm64). Download **GatVideoAnalyzer-v$VERSION.apk** on your phone and install. Built from ${GITHUB_SHA::7}."
 
       # Build log goes to the ci-logs branch, so problems can be read without the Actions page.
       - name: Save build log
