@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
@@ -209,6 +210,7 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
     var openReport by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
     val history = remember { mutableStateListOf<File>() }
+    var toDelete by remember { mutableStateOf<File?>(null) }
 
     fun refreshHistory() {
         history.clear()
@@ -404,8 +406,9 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                 Spacer(Modifier.height(6.dp))
                 history.take(20).forEachIndexed { i, dir ->
                     key(dir.name) {
+                        Box(Modifier.padding(top = 10.dp).rise(800 + i * 70).fillMaxWidth()) {
                         Column(
-                            Modifier.padding(top = 10.dp).rise(800 + i * 70).fillMaxWidth()
+                            Modifier.fillMaxWidth()
                                 .press { openReport = File(dir, "report.html") }
                                 .background(Panel).border(BorderStroke(1.dp, Hair)).padding(vertical = 13.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -416,6 +419,12 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                                 fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
                             Text(dir.name.split('_').drop(2).joinToString("_").ifBlank { dir.name }, color = Ash,
                                 fontSize = 11.sp, fontFamily = Fonts.mono)
+                        }
+                        // delete: small ✕ in the corner, asks before removing
+                        Box(
+                            Modifier.align(Alignment.TopEnd).padding(6.dp).press { toDelete = dir }
+                                .border(BorderStroke(1.dp, Blood.copy(alpha = 0.6f))).padding(horizontal = 9.dp, vertical = 4.dp)
+                        ) { Text("✕", color = Ember, fontFamily = Fonts.mono, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
                 }
@@ -429,6 +438,47 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
             )
             Spacer(Modifier.height(40.dp))
+        }
+
+        toDelete?.let { dir ->
+            DeleteDialog(
+                tx, prettyStamp(dir.name),
+                onCancel = { toDelete = null },
+                onDelete = {
+                    toDelete = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { dir.deleteRecursively() }
+                        if (result?.optString("out") == dir.absolutePath) { result = null; status = ""; logText = "" }
+                        refreshHistory()
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeleteDialog(tx: Tx, what: String, onCancel: () -> Unit, onDelete: () -> Unit) {
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.fillMaxWidth().background(Ink).border(BorderStroke(1.dp, Blood)).padding(22.dp).rise(0),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("✕", color = Blood, fontFamily = Fonts.display, fontSize = 34.sp)
+            Text(
+                tx.t("রিপোর্ট মুছবেন?", "DELETE REPORT?"), color = Bone, textAlign = TextAlign.Center,
+                fontFamily = if (tx.bn) tx.strong else Fonts.display, fontSize = 22.sp, letterSpacing = if (tx.bn) 0.sp else 2.sp
+            )
+            Text(what, color = Ash, fontFamily = Fonts.mono, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(
+                tx.t("ছবি, ক্লিপ আর রিপোর্ট সব মুছে যাবে, ফেরত আনা যাবে না।", "Frames, clips and the report go for good. This can't be undone."),
+                color = Bone.copy(alpha = 0.75f), fontFamily = tx.body, fontSize = 13.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp, bottom = 18.dp)
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Act(tx, tx.t("না", "CANCEL"), false, true, Modifier.weight(1f), onCancel)
+                Act(tx, tx.t("মুছুন", "DELETE"), true, true, Modifier.weight(1f), onDelete)
+            }
         }
     }
 }
