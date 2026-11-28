@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 90
     env:
       LOGS: /tmp/ci-logs
+      RT: ${{ secrets.RELEASE_TOKEN }}
       VERSION: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +99,21 @@ jobs:
           gh release create "v$VERSION" "GatVideoAnalyzer-v$VERSION.apk" \
             --title "Gat Video Analyzer v$VERSION" --latest \
             --notes "Android APK (arm64). Download **GatVideoAnalyzer-v$VERSION.apk** on your phone and install. Built from ${GITHUB_SHA::7}."
+
+      # Public download repo (shared with GetMods Browser). Gat releases use "gat-" tags and are
+      # never marked Latest, so the browser's updater keeps seeing only browser releases.
+      - name: Publish to public GetMods-Releases repo
+        if: env.RT != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          PUB: sahatanas43000-stack/GetMods-Releases
+        run: |
+          gh release create "gat-v$VERSION" "GatVideoAnalyzer-v$VERSION.apk" --repo "$PUB" \
+            --title "Gat Video Analyzer v$VERSION" --latest=false \
+            --notes "Gat Video Analyzer by Anas Studio. Android APK (arm64). Download **GatVideoAnalyzer-v$VERSION.apk** and install."
+          for t in $(gh release list --repo "$PUB" --limit 200 --json tagName --jq '.[].tagName'); do
+            case "$t" in gat-v*) [ "$t" != "gat-v$VERSION" ] && gh release delete "$t" --repo "$PUB" --cleanup-tag --yes || true ;; esac
+          done
 
       # Build log goes to the ci-logs branch, so problems can be read without the Actions page.
       - name: Save build log

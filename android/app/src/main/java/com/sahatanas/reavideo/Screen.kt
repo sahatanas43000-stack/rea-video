@@ -211,6 +211,7 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
     var busy by remember { mutableStateOf(false) }
     val history = remember { mutableStateListOf<File>() }
     var toDelete by remember { mutableStateOf<File?>(null) }
+    var update by remember { mutableStateOf<Updater.Update?>(null) }
 
     fun refreshHistory() {
         history.clear()
@@ -271,6 +272,7 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
     }
 
     LaunchedEffect(Unit) { refreshHistory() }
+    LaunchedEffect(Unit) { update = Updater.check(act) }
     LaunchedEffect(shared.value) {
         shared.value?.let { picked = Picked(it, displayName(act, it)); shared.value = null }
     }
@@ -311,6 +313,22 @@ internal fun App(act: MainActivity, shared: MutableState<Uri?>) {
                 Toggle("EN", !act.uiBangla.value, Fonts.mono) { act.setBangla(false) }
                 Spacer(Modifier.width(14.dp))
                 MusicToggle(act.musicOn.value) { act.setMusic(!act.musicOn.value) }
+            }
+
+            update?.let { u ->
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    Modifier.fillMaxWidth().border(1.dp, Blood)
+                        .press { Updater.open(act, u) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        tx.t("নতুন আপডেট এসেছে — v${u.version}", "New update — v${u.version}"),
+                        color = Bone, fontFamily = tx.strong, fontSize = if (tx.bn) 16.sp else 14.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Label(tx.t("ডাউনলোড ↓", "DOWNLOAD ↓"), color = Blood, family = if (tx.bn) tx.strong else Fonts.mono)
+                }
             }
 
             Spacer(Modifier.height(40.dp))

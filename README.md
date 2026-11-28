@@ -6,7 +6,7 @@
 
 Break down any video shot by shot: live footage, AI-generated, 3D or code-rendered, and how it was made.
 
-[⬇️ Android APK ডাউনলোড](https://github.com/sahatanas43000-stack/rea-video/releases/latest) · [বাংলা](#বাংলা) · [English](#english)
+[⬇️ Android APK ডাউনলোড](https://github.com/sahatanas43000-stack/GetMods-Releases/releases) · [বাংলা](#বাংলা) · [English](#english)
 
 </div>
 
@@ -16,7 +16,7 @@ Break down any video shot by shot: live footage, AI-generated, 3D or code-render
 
 ### অ্যাপ (Android)
 
-1. [Releases](https://github.com/sahatanas43000-stack/rea-video/releases/latest) থেকে সর্বশেষ `.apk` ফাইল নামান।
+1. [Releases](https://github.com/sahatanas43000-stack/GetMods-Releases/releases) থেকে সর্বশেষ `.apk` ফাইল নামান।
 2. ফোনে ইনস্টল করুন। "Unknown sources" চালু করতে বললে অনুমতি দিন।
 3. অ্যাপ খুলে একটা ভিডিও বাছুন, তারপর **START** চাপুন।
 
@@ -44,7 +44,7 @@ Break down any video shot by shot: live footage, AI-generated, 3D or code-render
 
 ### Android app
 
-Grab the latest `.apk` from [Releases](https://github.com/sahatanas43000-stack/rea-video/releases/latest), install it, pick a video and tap **START**. The whole analysis runs on the phone, offline. Reports can be viewed in the app, shared as a zip, saved to Downloads, or deleted.
+Grab the latest `.apk` from [Releases](https://github.com/sahatanas43000-stack/GetMods-Releases/releases), install it, pick a video and tap **START**. The whole analysis runs on the phone, offline. Reports can be viewed in the app, shared as a zip, saved to Downloads, or deleted.
 
 ### Command line (PC)
 
