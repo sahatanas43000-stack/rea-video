@@ -231,8 +231,7 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
         ) {
             pendingDownload = dir
-            @Suppress("DEPRECATION")
-            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 41)
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             return
         }
         val name = "${dir.name}_report.zip"
@@ -261,13 +260,10 @@ class MainActivity : ComponentActivity() {
             .onFailure { toast(tx.t("সেভ হয়নি: ${it.message}", "Could not save: ${it.message}")) }
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        @Suppress("DEPRECATION")
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        val dir = pendingDownload ?: return
+    private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val dir = pendingDownload ?: return@registerForActivityResult
         pendingDownload = null
-        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) lifecycleScope.launch { downloadReport(dir) }
+        if (granted) lifecycleScope.launch { downloadReport(dir) }
         else toast(tx.t("অনুমতি ছাড়া Downloads-এ সেভ করা যায় না", "Storage permission is needed to save to Downloads"))
     }
 }
